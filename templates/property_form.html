@@ -1,0 +1,39 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ 'Edit' if prop else 'Property baru' }}{% endblock %}
+{% macro field(name, label, type='text', hint='') %}
+<label class="field">{{ label }}
+  <input name="{{ name }}" type="{{ type }}" value="{{ values.get(name) if values.get(name) is not none else '' }}">
+  {% if hint %}<small class="muted">{{ hint }}</small>{% endif %}
+  {% if errors.get(name) %}<small class="error">{{ errors[name] }}</small>{% endif %}
+</label>
+{% endmacro %}
+{% block content %}
+<h1>{{ 'Edit property' if prop else 'Property baru' }}</h1>
+<form method="post" enctype="multipart/form-data" class="form card">
+  {{ field('name', 'Nama property') }}
+  {{ field('location', 'Lokasi') }}
+  {{ field('price', 'Harga (Rp)', 'text', 'Angka saja, mis. 3500000000') }}
+  <label class="field">Deskripsi singkat
+    <textarea name="summary" rows="3" maxlength="1000">{{ values.get('summary') or '' }}</textarea>
+    {% if errors.summary %}<small class="error">{{ errors.summary }}</small>{% endif %}
+  </label>
+  <div class="two-col">
+    {{ field('bedrooms', 'Kamar tidur', 'number') }}
+    {{ field('bathrooms', 'Kamar mandi', 'number') }}
+    {{ field('building_area', 'Luas bangunan (m²)', 'number') }}
+    {{ field('land_area', 'Luas tanah (m²)', 'number') }}
+  </div>
+  <label class="field">Keunggulan (satu per baris, opsional)
+    <textarea name="highlights" rows="4">{{ values.get('highlights') or '' }}</textarea>
+    {% if errors.highlights %}<small class="error">{{ errors.highlights }}</small>{% endif %}
+  </label>
+  <label class="field">Foto utama (JPG/PNG/WebP, maks 4 MB){% if prop and prop.image %} — kosongkan untuk mempertahankan foto saat ini{% endif %}
+    <input name="image" type="file" accept="image/jpeg,image/png,image/webp">
+    {% if errors.image %}<small class="error">{{ errors.image }}</small>{% endif %}
+  </label>
+  <div class="actions">
+    <button class="btn btn-gold" type="submit">Simpan</button>
+    <a class="btn btn-outline" href="{{ url_for('admin.properties') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

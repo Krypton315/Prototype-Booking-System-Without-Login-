@@ -1,0 +1,18 @@
+{% macro lead_table(leads, show_property=True) %}
+{% if leads %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Waktu</th><th>Client</th>{% if show_property %}<th>Property</th>{% endif %}<th>Priority</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for l in leads %}
+    <tr>
+      <td>{{ l.created_at | localtime }}</td>
+      <td><a href="{{ url_for('admin.lead_detail', lead_id=l.id) }}">{{ l.name }}</a></td>
+      {% if show_property %}<td>{{ l.property_name }}</td>{% endif %}
+      <td><span class="badge badge-{{ l.priority }}">{{ l.priority | priority_label }}</span></td>
+      <td>{{ l.status | status_label }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="muted">Belum ada lead.</p>{% endif %}
+{% endmacro %}

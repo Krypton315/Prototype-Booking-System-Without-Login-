@@ -1,0 +1,58 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ lead.name }}{% endblock %}
+{% block content %}
+<p><a class="link-dark" href="{{ url_for('admin.leads') }}">← Semua lead</a></p>
+<div class="row">
+  <h1>{{ lead.name }}</h1>
+  <span class="badge badge-{{ lead.priority }}">{{ lead.priority | priority_label }}</span>
+</div>
+
+<section class="card">
+  <h2>Hubungi client</h2>
+  <p>WhatsApp: <strong>+{{ lead.whatsapp }}</strong></p>
+  <a id="waLead" class="btn btn-wa" href="{{ wa_url }}" target="_blank" rel="noopener">Buka WhatsApp</a>
+  <p class="muted small">Pesan awal sudah terisi dan bisa diedit sebelum dikirim.</p>
+</section>
+
+<section class="card">
+  <h2>Status</h2>
+  <form method="post" action="{{ url_for('admin.lead_status', lead_id=lead.id) }}" class="filters">
+    <select name="status" aria-label="Status lead">
+      {% for key, label in statuses %}<option value="{{ key }}" {{ 'selected' if lead.status == key }}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-gold btn-sm" type="submit">Simpan status</button>
+  </form>
+  <p class="muted small">Masuk {{ lead.created_at | localtime }} · diperbarui {{ lead.updated_at | localtime }}</p>
+</section>
+
+<section class="card">
+  <h2>Property asal</h2>
+  <p><a href="{{ url_for('admin.property_detail', property_id=lead.property_id) }}">{{ lead.property_name }}</a> · {{ lead.property_location }}</p>
+</section>
+
+<section class="card">
+  <h2>Jawaban qualification</h2>
+  <dl class="qa">
+    {% for q, a in answers %}<div><dt>{{ q }}</dt><dd>{{ a }}</dd></div>{% endfor %}
+  </dl>
+  {% if lead.extra_question %}
+  <h3>Pertanyaan dari client</h3>
+  <p class="quote">{{ lead.extra_question }}</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Skor (decision-support)</h2>
+  <p><strong>{{ lead.score }}</strong> / 100 — S = B + T + I + C + V − R</p>
+    {% set b = lead.score_breakdown %}
+   <div class="muted small">
+    <div>B - Kesesuaian Budget: {{ b.B }}</div>
+    <div>T - Kesiapan Waktu: {{ b.T }}</div>
+    <div>I - Minat & Tujuan: {{ b.I }}</div>
+    <div>C - Konsistensi Jawaban: {{ b.C }}</div>
+    <div>V - Kesiapan Viewing: {{ b.V }}</div>
+    <div>R - Sinyal Risiko: {{ b.R }}</div>
+   </div>
+  </p>
+</section>
+{% endblock %}

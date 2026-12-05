@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ prop.name }} · {{ AGENT.name }}{% endblock %}
+{% block body_class %}has-hero{% endblock %}
+{% block topbar_right %}<a class="link" href="#detail">Detail</a>{% endblock %}
+{% block content %}
+<section class="hero">
+  {% if prop.image %}
+  <img class="hero-img" src="{{ image_url(prop.image) }}" alt="Foto {{ prop.name }}" fetchpriority="high">
+  {% endif %}
+  <div class="hero-shade"></div>
+  <div class="hero-inner">
+    <p class="eyebrow">{{ prop.location }}</p>
+    <h1>{{ prop.name }}</h1>
+    {% if prop.summary %}<p class="lead">{{ prop.summary }}</p>{% endif %}
+    <p class="price">{{ prop.price | price_short }}</p>
+    <div class="actions">
+      <a class="btn btn-gold" href="{{ url_for('public.qualify', property_id=prop.id) }}">Booking / Konsultasi Sekarang</a>
+      <a class="btn btn-ghost" href="#detail">Lihat Detail Properti</a>
+    </div>
+  </div>
+</section>
+
+<main class="container" id="detail">
+  {% set specs = [(prop.bedrooms, 'Kamar tidur'), (prop.bathrooms, 'Kamar mandi'),
+                  (prop.building_area, 'Luas bangunan (m²)'), (prop.land_area, 'Luas tanah (m²)')] %}
+  {% if specs | selectattr(0) | list %}
+  <section class="specs">
+    {% for value, label in specs if value %}
+    <div><strong>{{ value }}</strong><span>{{ label }}</span></div>
+    {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if highlights %}
+  <section>
+    <h2>Mengapa {{ prop.name }}</h2>
+    <div class="grid">
+      {% for text in highlights %}<article class="card"><p>{{ text }}</p></article>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="agent">
+    <div class="avatar">{{ agent.agent_name[0] }}</div>
+    <div>
+      <h2>{{ agent.name }}</h2>
+      <p class="muted">{{ agent.tagline }}</p>
+      <p>{{ agent.profile }}</p>
+      <div class="stats">
+        {% for value, label in agent.stats %}<div><strong>{{ value }}</strong><span>{{ label }}</span></div>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <h2>Siap melihat langsung?</h2>
+    <p>Jawab beberapa pertanyaan singkat agar agent dapat menyiapkan penawaran yang tepat untuk Anda.</p>
+    <a class="btn btn-gold" href="{{ url_for('public.qualify', property_id=prop.id) }}">Booking / Konsultasi Sekarang</a>
+  </section>
+</main>
+{% endblock %}
