@@ -1,0 +1,38 @@
+{% extends "admin_base.html" %}
+{% from "_icons.html" import ic %}
+{% block title %}Property{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Property</h1>
+    <p class="muted">{{ properties | length }} property · salin booking link untuk dibagikan ke client.</p>
+  </div>
+  <div class="page-actions"><a class="btn btn-gold btn-sm" href="{{ url_for('admin.property_new') }}">{{ ic('plus') }}Property baru</a></div>
+</div>
+{% if properties %}
+<div class="cards">
+  {% for p in properties %}
+  <article class="pcard {{ '' if p.is_active else 'is-off' }}">
+    <a class="pcard-media" href="{{ url_for('admin.property_detail', property_id=p.id) }}" tabindex="-1" aria-hidden="true">
+      {% if p.image %}<img src="{{ image_url(p.image) }}" alt="" loading="lazy">{% else %}<span class="noimg">{{ ic('image') }}Tanpa foto</span>{% endif %}
+      {% if p.is_active %}<span class="badge badge-on pcard-badge">Aktif</span>{% else %}<span class="badge badge-off pcard-badge">Nonaktif</span>{% endif %}
+    </a>
+    <div class="pcard-body">
+      <h3><a href="{{ url_for('admin.property_detail', property_id=p.id) }}">{{ p.name }}</a></h3>
+      <p class="pcard-loc">{{ ic('pin') }}<span>{{ p.location }}</span></p>
+      <div class="pcard-meta">
+        <span class="pcard-price">{{ p.price | price_short }}</span>
+        <a class="chip" href="{{ url_for('admin.leads', property=p.id) }}">{{ ic('users') }}{{ p.lead_count }} lead</a>
+      </div>
+      <div class="copyrow">
+        <input type="text" readonly value="{{ p.booking_url }}" aria-label="Booking link {{ p.name }}">
+        <button type="button" class="btn btn-sm btn-gold copy-btn">{{ ic('copy') }}<span class="copy-label">Salin</span></button>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">{{ ic('home') }}<p><strong>Belum ada property</strong></p><p class="muted small">Tambahkan property pertama Anda untuk mendapatkan booking link.</p><a class="btn btn-gold btn-sm" href="{{ url_for('admin.property_new') }}">{{ ic('plus') }}Property baru</a></div>
+{% endif %}
+{% endblock %}

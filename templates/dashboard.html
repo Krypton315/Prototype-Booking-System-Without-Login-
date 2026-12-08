@@ -1,0 +1,65 @@
+{% extends "admin_base.html" %}
+{% from "_lead_table.html" import lead_table %}
+{% from "_icons.html" import ic %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted">Ringkasan lead dan property Anda.</p>
+  </div>
+  <div class="page-actions">
+    <a class="btn btn-gold btn-sm" href="{{ url_for('admin.property_new') }}">{{ ic('plus') }}Property baru</a>
+  </div>
+</div>
+
+<section class="kpis" aria-label="Ringkasan">
+  <a class="kpi" href="{{ url_for('admin.leads') }}">
+    <span class="kpi-ico">{{ ic('users') }}</span>
+    <strong>{{ counts.total }}</strong><span class="kpi-label">Total lead</span>
+  </a>
+  <a class="kpi kpi-new" href="{{ url_for('admin.leads', status='new') }}">
+    <span class="kpi-ico">{{ ic('inbox') }}</span>
+    <strong>{{ counts.status.get('new', 0) }}</strong><span class="kpi-label">Lead baru</span>
+  </a>
+  <a class="kpi kpi-high" href="{{ url_for('admin.leads', priority='high') }}">
+    <span class="kpi-ico">{{ ic('flame') }}</span>
+    <strong>{{ counts.priority.get('high', 0) }}</strong><span class="kpi-label">High Priority</span>
+  </a>
+  <a class="kpi" href="{{ url_for('admin.properties') }}">
+    <span class="kpi-ico">{{ ic('home') }}</span>
+    <strong>{{ properties | length }}</strong><span class="kpi-label">Property</span>
+  </a>
+</section>
+
+<div class="dash-grid">
+  <section class="dash-leads">
+    <div class="row"><h2>Lead terbaru</h2><a class="link-dark" href="{{ url_for('admin.leads') }}">Semua lead {{ ic('arrow') }}</a></div>
+    {{ lead_table(leads) }}
+  </section>
+
+  <section class="dash-side">
+    <div class="row"><h2>Property</h2><a class="link-dark" href="{{ url_for('admin.properties') }}">Kelola {{ ic('arrow') }}</a></div>
+    {% if properties %}
+    <div class="plist">
+      {% for p in properties %}
+      <div class="prow">
+        <a class="prow-thumb" href="{{ url_for('admin.property_detail', property_id=p.id) }}" tabindex="-1" aria-hidden="true">
+          {% if p.image %}<img src="{{ image_url(p.image) }}" alt="" loading="lazy">{% else %}{{ ic('image') }}{% endif %}
+        </a>
+        <div class="prow-main">
+          <a class="prow-name" href="{{ url_for('admin.property_detail', property_id=p.id) }}">{{ p.name }}</a>
+          <span class="muted small">{{ p.price | price_short }} · {{ p.lead_count }} lead</span>
+        </div>
+        <div class="prow-end">
+          {% if p.is_active %}<span class="badge badge-on">Aktif</span>{% else %}<span class="badge badge-off">Nonaktif</span>{% endif %}
+          <a class="link-dark small" href="{{ url_for('public.book', property_id=p.id) }}" target="_blank" rel="noopener" aria-label="Buka halaman publik {{ p.name }}">/book/{{ p.id }} {{ ic('ext') }}</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty">{{ ic('home') }}<p><strong>Belum ada property</strong></p><p class="muted small">Buat yang pertama untuk mendapatkan booking link.</p><a class="btn btn-gold btn-sm" href="{{ url_for('admin.property_new') }}">{{ ic('plus') }}Property baru</a></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "admin_base.html" %}
+{% from "_icons.html" import ic %}
+{% block title %}{{ 'Edit' if prop else 'Property baru' }}{% endblock %}
+{% macro field(name, label, type='text', hint='') %}
+<label class="field {{ 'has-error' if errors.get(name) }}"><span class="field-label">{{ label }}</span>
+  <input name="{{ name }}" type="{{ type }}" value="{{ values.get(name) if values.get(name) is not none else '' }}" {% if type == 'number' %}inputmode="numeric"{% endif %} {% if errors.get(name) %}aria-invalid="true"{% endif %}>
+  {% if hint %}<small class="hint">{{ hint }}</small>{% endif %}
+  {% if errors.get(name) %}<small class="error">{{ ic('alert') }}{{ errors[name] }}</small>{% endif %}
+</label>
+{% endmacro %}
+{% block content %}
+<p class="back-link"><a class="link-dark" href="{{ url_for('admin.properties') }}">{{ ic('left') }}Semua property</a></p>
+<div class="page-head"><div><h1>{{ 'Edit property' if prop else 'Property baru' }}</h1><p class="muted">Lengkapi informasi agar halaman booking tampil meyakinkan.</p></div></div>
+
+<form method="post" enctype="multipart/form-data" class="form property-form">
+  {% if errors %}<p class="form-alert" role="alert">{{ ic('alert') }}Beberapa isian perlu diperbaiki. Periksa bagian yang ditandai.</p>{% endif %}
+
+  <fieldset class="card fset">
+    <legend>Informasi utama</legend>
+    {{ field('name', 'Nama property') }}
+    {{ field('location', 'Lokasi') }}
+    {{ field('price', 'Harga (Rp)', 'text', 'Angka saja, mis. 3500000000') }}
+  </fieldset>
+
+  <fieldset class="card fset">
+    <legend>Deskripsi</legend>
+    <label class="field {{ 'has-error' if errors.summary }}"><span class="field-label">Deskripsi singkat</span>
+      <textarea name="summary" rows="3" maxlength="1000">{{ values.get('summary') or '' }}</textarea>
+      {% if errors.summary %}<small class="error">{{ ic('alert') }}{{ errors.summary }}</small>{% endif %}
+    </label>
+    <label class="field {{ 'has-error' if errors.highlights }}"><span class="field-label">Keunggulan (satu per baris, opsional)</span>
+      <textarea name="highlights" rows="4">{{ values.get('highlights') or '' }}</textarea>
+      {% if errors.highlights %}<small class="error">{{ ic('alert') }}{{ errors.highlights }}</small>{% endif %}
+    </label>
+  </fieldset>
+
+  <fieldset class="card fset">
+    <legend>Spesifikasi</legend>
+    <div class="two-col">
+      {{ field('bedrooms', 'Kamar tidur', 'number') }}
+      {{ field('bathrooms', 'Kamar mandi', 'number') }}
+      {{ field('building_area', 'Luas bangunan (m²)', 'number') }}
+      {{ field('land_area', 'Luas tanah (m²)', 'number') }}
+    </div>
+  </fieldset>
+
+  <fieldset class="card fset">
+    <legend>Foto utama</legend>
+    {% if prop and prop.image %}
+    <div class="current-photo"><img src="{{ image_url(prop.image) }}" alt="Foto saat ini" id="currentPhoto"><span class="muted small">Foto saat ini. Kosongkan pilihan file untuk mempertahankannya.</span></div>
+    {% endif %}
+    <label class="field {{ 'has-error' if errors.image }}"><span class="field-label">Unggah foto</span>
+      <input name="image" type="file" accept="image/jpeg,image/png,image/webp" id="imageInput">
+      <small class="hint">JPG, PNG, atau WebP. Maksimal 4 MB.</small>
+      {% if errors.image %}<small class="error">{{ ic('alert') }}{{ errors.image }}</small>{% endif %}
+    </label>
+    <img id="imagePreview" class="photo-preview" alt="Pratinjau foto baru" hidden>
+  </fieldset>
+
+  <div class="actions form-actions">
+    <button class="btn btn-gold" type="submit">Simpan</button>
+    <a class="btn btn-outline" href="{{ url_for('admin.properties') }}">Batal</a>
+  </div>
+</form>
+{% endblock %}

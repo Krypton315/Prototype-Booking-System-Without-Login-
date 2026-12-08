@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+{% from "_lead_table.html" import lead_table %}
+{% from "_icons.html" import ic %}
+{% block title %}Lead{% endblock %}
+{% block content %}
+{% set active_n = [f.property, f.status, f.priority] | select | list | length %}
+<div class="page-head">
+  <div>
+    <h1>Lead</h1>
+    <p class="muted">{{ leads | length }} lead{{ ' sesuai filter' if active_n }}</p>
+  </div>
+</div>
+
+<details class="filter-panel" id="filterPanel" {{ 'open' if active_n }}>
+  <summary>{{ ic('filter') }}<span>Filter</span>{% if active_n %}<span class="count-pill">{{ active_n }}</span>{% endif %}</summary>
+  <form method="get" class="filters" id="filterForm">
+    <label class="sel"><span>Property</span>
+      <select name="property" aria-label="Property"><option value="">Semua property</option>
+        {% for p in properties %}<option value="{{ p.id }}" {{ 'selected' if f.property == p.id }}>{{ p.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="sel"><span>Status</span>
+      <select name="status" aria-label="Status"><option value="">Semua status</option>
+        {% for key, label in statuses %}<option value="{{ key }}" {{ 'selected' if f.status == key }}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="sel"><span>Priority</span>
+      <select name="priority" aria-label="Priority"><option value="">Semua priority</option>
+        {% for key, label in priorities.items() %}<option value="{{ key }}" {{ 'selected' if f.priority == key }}>{{ label }}</option>{% endfor %}
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button class="btn btn-gold btn-sm" type="submit">Terapkan</button>
+      {% if active_n %}<a class="btn btn-outline btn-sm" href="{{ url_for('admin.leads') }}">Reset</a>{% endif %}
+    </div>
+  </form>
+</details>
+
+{{ lead_table(leads) }}
+{% endblock %}

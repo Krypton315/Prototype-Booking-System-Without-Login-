@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<main class="container result error-page"><p class="eyebrow eyebrow-dark">Terjadi kendala</p><h1>{{ code }}</h1><p class="muted">{{ message }}</p></main>
+{% endblock %}

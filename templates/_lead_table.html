@@ -1,0 +1,29 @@
+{% from "_icons.html" import ic %}
+{# Daftar lead gaya kontak/percakapan. Signature macro tidak berubah. Responsif: kartu ringkas di ponsel, baris berkolom di desktop. #}
+{% macro lead_table(leads, show_property=True) %}
+{% if leads %}
+<div class="leadlist {{ '' if show_property else 'no-prop' }}" role="list">
+  <div class="lead-head" aria-hidden="true">
+    <span></span><span>Client</span>{% if show_property %}<span>Property</span>{% endif %}<span>Priority</span><span>Status</span><span>Masuk</span>
+  </div>
+  {% for l in leads %}
+  {% set parts = (l.name or '').split() %}
+  <a class="lead-row {{ 'is-new' if l.status == 'new' }}" role="listitem" href="{{ url_for('admin.lead_detail', lead_id=l.id) }}">
+    <span class="lead-av av-{{ l.priority }}" aria-hidden="true">{{ ((parts[0][0] ~ (parts[1][0] if parts | length > 1 else '')) | upper) if parts else '?' }}</span>
+    <span class="lead-main">
+      <span class="lead-name">{{ l.name }}</span>
+      {% if l.whatsapp %}<span class="lead-contact">+{{ l.whatsapp }}</span>{% endif %}
+    </span>
+    {% if show_property %}<span class="lead-prop">{{ ic('home') }}<span>{{ l.property_name }}</span></span>{% endif %}
+    <span class="lead-tags">
+      <span class="badge badge-{{ l.priority }}">{{ l.priority | priority_label }}</span>
+      <span class="status status-{{ l.status }}">{{ l.status | status_label }}</span>
+    </span>
+    <span class="lead-time">{{ l.created_at | localtime }}</span>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">{{ ic('inbox') }}<p><strong>Belum ada lead</strong></p><p class="muted small">Lead akan muncul di sini setelah client mengisi form booking.</p></div>
+{% endif %}
+{% endmacro %}

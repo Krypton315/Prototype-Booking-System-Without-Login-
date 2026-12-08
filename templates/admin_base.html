@@ -1,0 +1,53 @@
+{% from "_icons.html" import ic, sprite %}
+{% set ep = request.endpoint or '' %}
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0d1b2a">
+  <title>{% block title %}Dashboard{% endblock %} · {{ AGENT.name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="admin">
+  {{ sprite() }}
+  <div class="shell">
+    {# Desktop: sidebar #}
+    <aside class="sidebar" aria-label="Navigasi utama">
+      <a class="side-brand" href="{{ url_for('admin.dashboard') }}">
+        <span class="brand-mark" aria-hidden="true">{{ (AGENT.name or 'A')[0] }}</span>
+        <span class="brand-text"><span class="brand">{{ AGENT.name }}</span><small>Sistem Booking Property</small></span>
+      </a>
+      <nav class="side-nav">
+        <a href="{{ url_for('admin.dashboard') }}" {% if ep == 'admin.dashboard' %}aria-current="page"{% endif %}>{{ ic('dashboard') }}<span>Dashboard</span></a>
+        <a href="{{ url_for('admin.leads') }}" {% if ep in ['admin.leads', 'admin.lead_detail'] %}aria-current="page"{% endif %}>{{ ic('users') }}<span>Lead</span></a>
+        <a href="{{ url_for('admin.properties') }}" {% if ep.startswith('admin.propert') %}aria-current="page"{% endif %}>{{ ic('home') }}<span>Property</span></a>
+      </nav>
+    </aside>
+
+    <div class="content-col">
+      {# Mobile: top bar ringkas #}
+      <header class="mobilebar">
+        <a class="brand" href="{{ url_for('admin.dashboard') }}">{{ AGENT.name }}</a>
+      </header>
+      <main class="admin-main">
+        {% for message in get_flashed_messages() %}<p class="flash" role="status">{{ ic('check') }}<span>{{ message }}</span></p>{% endfor %}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  {# Mobile: bottom navigation #}
+  <nav class="bottomnav" aria-label="Navigasi utama">
+    <a href="{{ url_for('admin.dashboard') }}" {% if ep == 'admin.dashboard' %}aria-current="page"{% endif %}><span class="bn-ico">{{ ic('dashboard') }}</span>Dashboard</a>
+    <a href="{{ url_for('admin.leads') }}" {% if ep in ['admin.leads', 'admin.lead_detail'] %}aria-current="page"{% endif %}><span class="bn-ico">{{ ic('users') }}</span>Lead</a>
+    <a href="{{ url_for('admin.properties') }}" {% if ep.startswith('admin.propert') %}aria-current="page"{% endif %}><span class="bn-ico">{{ ic('home') }}</span>Property</a>
+  </nav>
+  <script src="{{ url_for('static', filename='admin.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

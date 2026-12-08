@@ -1,0 +1,84 @@
+{% extends "admin_base.html" %}
+{% from "_icons.html" import ic %}
+{% block title %}{{ lead.name }}{% endblock %}
+{% block content %}
+{% set parts = (lead.name or '').split() %}
+{% set b = lead.score_breakdown %}
+<p class="back-link"><a class="link-dark" href="{{ url_for('admin.leads') }}">{{ ic('left') }}Semua lead</a></p>
+
+<div class="detail-grid">
+  {# 1. Identitas client + 2. Tombol WhatsApp #}
+  <section class="card profile" style="grid-area: profile">
+    <span class="profile-av av-{{ lead.priority }}" aria-hidden="true">{{ ((parts[0][0] ~ (parts[1][0] if parts | length > 1 else '')) | upper) if parts else '?' }}</span>
+    <div class="profile-main">
+      <h1>{{ lead.name }}</h1>
+      <p class="profile-wa">WhatsApp <strong>+{{ lead.whatsapp }}</strong></p>
+      <div class="tagrow">
+        <span class="badge badge-{{ lead.priority }}">{{ lead.priority | priority_label }}</span>
+        <span class="status status-{{ lead.status }}">{{ lead.status | status_label }}</span>
+      </div>
+      <p class="muted small meta">{{ ic("clock") }}<span>Masuk {{ lead.created_at | localtime }} · diperbarui {{ lead.updated_at | localtime }}</span></p>
+    </div>
+    <div class="profile-cta">
+      <a id="waLead" class="btn btn-wa" href="{{ wa_url }}" target="_blank" rel="noopener">{{ ic('chat') }}Buka WhatsApp</a>
+      <p class="muted small">Pesan awal sudah terisi dan bisa diedit sebelum dikirim.</p>
+    </div>
+  </section>
+
+  {# 3. Status lead #}
+  <section class="card" style="grid-area: status">
+    <h2>Status lead</h2>
+    <form method="post" action="{{ url_for('admin.lead_status', lead_id=lead.id) }}" class="status-form">
+      <select name="status" aria-label="Status lead">
+        {% for key, label in statuses %}<option value="{{ key }}" {{ 'selected' if lead.status == key }}>{{ label }}</option>{% endfor %}
+      </select>
+      <button class="btn btn-gold btn-sm" type="submit">Simpan status</button>
+    </form>
+  </section>
+
+  {# 4. Property yang diminati #}
+  <section class="card" style="grid-area: prop">
+    <h2>Property asal</h2>
+    <a class="prop-link" href="{{ url_for('admin.property_detail', property_id=lead.property_id) }}">
+      <span class="prop-link-ico">{{ ic('home') }}</span>
+      <span><strong>{{ lead.property_name }}</strong><br><span class="muted small">{{ lead.property_location }}</span></span>
+      {{ ic('right', 'chev') }}
+    </a>
+  </section>
+
+  {# 5 + 6. Jawaban qualification + pertanyaan tambahan #}
+  <section class="card" style="grid-area: answers">
+    <h2>Jawaban qualification</h2>
+    <dl class="qa">
+      {% for q, a in answers %}<div><dt>{{ q }}</dt><dd>{{ a }}</dd></div>{% endfor %}
+    </dl>
+    {% if lead.extra_question %}
+    <h3 class="sub">Pertanyaan dari client</h3>
+    <p class="quote">{{ lead.extra_question }}</p>
+    {% endif %}
+  </section>
+
+  {# 7. Skor + breakdown (perhitungan tidak diubah) #}
+  <section class="card" style="grid-area: score">
+    <h2>Skor <span class="muted small">(decision-support)</span></h2>
+    <div class="score-top">
+      <div class="score-ring ring-{{ lead.priority }}" style="--p: {{ [[(lead.score | float), 0] | max, 100] | min }}" role="img" aria-label="Skor {{ lead.score }} dari 100">
+        <span><strong>{{ lead.score }}</strong><small>/ 100</small></span>
+      </div>
+      <p class="muted small">S = B + T + I + C + V − R</p>
+    </div>
+    <ul class="bd">
+      {% for key, label, neg in [('B', 'Kesesuaian Budget', false), ('T', 'Kesiapan Waktu', false), ('I', 'Minat & Tujuan', false), ('C', 'Konsistensi Jawaban', false), ('V', 'Kesiapan Viewing', false), ('R', 'Sinyal Risiko', true)] %}
+      {% set val = b[key] %}
+      <li class="{{ 'neg' if neg }}">
+        <span class="bd-key">{{ key }}</span>
+        <span class="bd-label">{{ label }}{% if neg %} <small class="muted">(mengurangi skor)</small>{% endif %}</span>
+        <span class="bd-val">{{ val }}</span>
+        <span class="bd-bar"><span style="width: {{ [[(val | float), 0] | max, 100] | min }}%"></span></span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="muted small">Panjang bar = kontribusi poin pada skala 100.</p>
+  </section>
+</div>
+{% endblock %}
