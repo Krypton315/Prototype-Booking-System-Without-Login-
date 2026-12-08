@@ -381,11 +381,24 @@ body.admin { background: var(--bg-admin); }
 .score-top ~ .small, .bd + .small { margin: 0; }
 
 @media (min-width: 900px) {
-  .detail-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "profile profile" "status prop" "answers score"; align-items: start; gap: var(--sp-5); }
-  .card.profile { grid-template-columns: 80px minmax(0, 1fr) auto; padding: var(--sp-5) var(--sp-6); }
+  /* 900-1099px: satu kolom, header profil horizontal dengan CTA di bawah */
+  .card.profile { grid-template-columns: 80px minmax(0, 1fr); padding: var(--sp-5); }
   .profile-av { width: 80px; height: 80px; font-size: 1.6rem; }
-  .profile-cta { grid-column: auto; min-width: 230px; align-self: center; }
+  .profile-cta { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-3); }
+  .profile-cta .btn { width: auto; min-width: 220px; }
   .status-form { grid-template-columns: minmax(0, 1fr) auto; }
+}
+
+/* Detail lead: layout dua kolom hanya jika area konten cukup lebar */
+@media (min-width: 1100px) {
+  /* Dua kolom mandiri: kiri (status, property, jawaban) dan kanan (skor, sticky) — tinggi kartu tidak saling mengikat. */
+  .detail-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; grid-template-areas: "profile profile" "status score" "prop score" "answers score"; align-items: start; gap: var(--sp-4) var(--sp-5); }
+  .detail-grid > .card { align-self: start; }
+  .detail-grid > [style*="grid-area: score"] { position: sticky; top: var(--sp-5); }
+  .card.profile { grid-template-columns: 80px minmax(0, 1fr) auto; padding: var(--sp-5) var(--sp-6); }
+  .profile-cta { display: grid; grid-template-columns: none; grid-column: auto; min-width: 230px; align-self: center; }
+  .status-form { grid-template-columns: minmax(0, 1fr) auto; }
+  .profile-cta .btn { width: 100%; }
 }
 
 /* Property */
