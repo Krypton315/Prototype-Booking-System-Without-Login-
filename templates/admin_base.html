@@ -49,5 +49,12 @@
   </nav>
   <script src="{{ url_for('static', filename='admin.js') }}"></script>
   {% block scripts %}{% endblock %}
+  <script>
+  window.va = window.va || function () {
+    (window.vaq = window.vaq || []).push(arguments);
+  };
+  </script>
+
+  <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
