@@ -8,7 +8,7 @@
 
 <div class="detail-grid">
   {# 1. Identitas client + 2. Tombol WhatsApp #}
-  <section class="card profile" style="grid-area: profile">
+  <section class="card profile">
     <span class="profile-av av-{{ lead.priority }}" aria-hidden="true">{{ ((parts[0][0] ~ (parts[1][0] if parts | length > 1 else '')) | upper) if parts else '?' }}</span>
     <div class="profile-main">
       <h1>{{ lead.name }}</h1>
@@ -25,8 +25,10 @@
     </div>
   </section>
 
+  <div class="detail-body">
+  <div class="detail-main">
   {# 3. Status lead #}
-  <section class="card" style="grid-area: status">
+  <section class="card">
     <h2>Status lead</h2>
     <form method="post" action="{{ url_for('admin.lead_status', lead_id=lead.id) }}" class="status-form">
       <select name="status" aria-label="Status lead">
@@ -37,7 +39,7 @@
   </section>
 
   {# 4. Property yang diminati #}
-  <section class="card" style="grid-area: prop">
+  <section class="card">
     <h2>Property asal</h2>
     <a class="prop-link" href="{{ url_for('admin.property_detail', property_id=lead.property_id) }}">
       <span class="prop-link-ico">{{ ic('home') }}</span>
@@ -47,7 +49,7 @@
   </section>
 
   {# 5 + 6. Jawaban qualification + pertanyaan tambahan #}
-  <section class="card" style="grid-area: answers">
+  <section class="card">
     <h2>Jawaban qualification</h2>
     <dl class="qa">
       {% for q, a in answers %}<div><dt>{{ q }}</dt><dd>{{ a }}</dd></div>{% endfor %}
@@ -58,8 +60,11 @@
     {% endif %}
   </section>
 
+  </div>{# /detail-main #}
+
+  <div class="detail-side">
   {# 7. Skor + breakdown (perhitungan tidak diubah) #}
-  <section class="card" style="grid-area: score">
+  <section class="card">
     <h2>Skor <span class="muted small">(decision-support)</span></h2>
     <div class="score-top">
       <div class="score-ring ring-{{ lead.priority }}" style="--p: {{ [[(lead.score | float), 0] | max, 100] | min }}" role="img" aria-label="Skor {{ lead.score }} dari 100">
@@ -80,5 +85,7 @@
     </ul>
     <p class="muted small">Panjang bar = kontribusi poin pada skala 100.</p>
   </section>
+  </div>{# /detail-side #}
+  </div>{# /detail-body #}
 </div>
 {% endblock %}
