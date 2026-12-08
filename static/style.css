@@ -339,7 +339,9 @@ body.admin { background: var(--bg-admin); }
 .empty .btn { margin-top: var(--sp-2); }
 
 /* Detail lead */
-.detail-grid { display: grid; gap: var(--sp-4); grid-template-areas: "profile" "status" "prop" "answers" "score"; grid-template-columns: minmax(0, 1fr); }
+.detail-grid { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1fr); }
+.detail-body { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.detail-main, .detail-side { display: grid; gap: var(--sp-4); align-content: start; min-width: 0; }
 .card.profile { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
 .profile-av { width: 64px; height: 64px; font-size: 1.3rem; }
 .profile-main h1 { margin: 0; font-size: 1.9rem; overflow-wrap: anywhere; }
@@ -391,10 +393,9 @@ body.admin { background: var(--bg-admin); }
 
 /* Detail lead: layout dua kolom hanya jika area konten cukup lebar */
 @media (min-width: 1100px) {
-  /* Dua kolom mandiri: kiri (status, property, jawaban) dan kanan (skor, sticky) — tinggi kartu tidak saling mengikat. */
-  .detail-grid { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; grid-template-areas: "profile profile" "status score" "prop score" "answers score"; align-items: start; gap: var(--sp-4) var(--sp-5); }
-  .detail-grid > .card { align-self: start; }
-  .detail-grid > [style*="grid-area: score"] { position: sticky; top: var(--sp-5); }
+  /* Dua kolom nyata (tanpa grid-span): tinggi tiap kolom independen, tidak ada celah kosong. */
+  .detail-body { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: var(--sp-5); }
+  .detail-main, .detail-side { gap: var(--sp-5); }
   .card.profile { grid-template-columns: 80px minmax(0, 1fr) auto; padding: var(--sp-5) var(--sp-6); }
   .profile-cta { display: grid; grid-template-columns: none; grid-column: auto; min-width: 230px; align-self: center; }
   .status-form { grid-template-columns: minmax(0, 1fr) auto; }
